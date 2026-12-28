@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mom’s Home Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f8;--card:#fff;--ink:#232a4d;--soft:#5d6485;--gold:#f2b84b;--line:#d5daea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#151a31;--card:#202747;--ink:#eef0fb;--soft:#aab1d3;--line:#39426b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#151a31;--card:#202747;--ink:#eef0fb;--soft:#aab1d3;--line:#39426b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Nunito Sans',system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:20px 18px 170px}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:500;line-height:1.25}
+h1{font-size:1.9rem;margin:8px 0 4px}h2{font-size:1.15rem;margin:24px 0 6px}
+p{margin:0 0 8px;color:var(--soft)}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{resize:vertical}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.row input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--gold)}
+button{font:inherit;cursor:pointer;background:none;border:0;color:var(--soft)}
+.add{color:var(--ink);font-weight:700;padding:6px 0}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;flex-wrap:wrap;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1 0 16%;font-size:13px;max-width:104px;padding:10px 2px;border-radius:10px}
+nav button[aria-current=page]{background:var(--gold);color:#232a4d;font-weight:700}
+:focus-visible{outline:3px solid var(--gold)}
+</style><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#232a4d">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head><body>
+<main id="m"></main><nav id="n"></nav>
+<script>
+var T={
+God:["God first","Then the rest of the day. He’s waiting for you.",[
+["t","Be still","Lord, I offer You this day."],["t","Word","Today’s Gospel or verse"],["t","Listen","Lord, what are You telling me today?"],["l","Thank You for"],["l","Lift up in prayer (check when answered)"],["i","Carry it today","One verse or short line"],["t","Tonight","Where did I see God today? What do I surrender?"]]],
+Heart:["Dear Lord, here’s my heart","Nothing here needs to be fixed or finished.",[
+["t","Write freely","Today I feel... I’m worried about... I’m thankful for... I miss...",12],["p","Lord, I leave this with You."]]],
+Today:["What needs me today?","Keep it small.",[["l","Top 3"],["l","Appointments"],["t","Brain dump","Errands, reminders, things to buy",5],["l","For me: rest, water, move, enjoy"]]],
+Home:["Home and meals","A little each day is enough.",[["l","Daily tidy"],["l","One area per day"],["l","Monthly deep clean"],["t","Breakfast","Mon to Sun",7],["t","Lunch","Mon to Sun",7],["t","Dinner","Mon to Sun",7],["t","Snacks","Mon to Sun",7],["l","Grocery list"],["t","Already in the pantry",""]]],
+Family:["My family","Studies, health and special days.",[["l","Lessons and deadlines (write the child’s name)"],["t","How is each child doing?",""],["t","Health notes, vaccines, allergies",""],["l","Birthdays, church and school events"]]],
+Budget:["Budget","Your plan for the month, in pesos. Record actual amounts in the Expense tab.",[["b",""],["t","Budget notes",""]]],
+Kids:["A space for each child","Choose a child, then fill in.",[["i","Name and birthday","Name, birthday"],["t","Health",""],["t","Clothes and shoe sizes",""],["t","School",""],["l","Chores and routine"],["t","Memories and firsts",""],["l","Gift ideas"]]],
+Plan:["My 2027","Choose a month.",[["l","Family goals"],["l","Key dates"],["l","Sunday reset"],["l","Who does what"],["t","Emergency information","Contacts, hospital, blood types"],["t","Month review","What went well? What can we change?"]]]};
+var P={Kids:['Child 1','Child 2','Child 3','Child 4','Child 5','Child 6'],Plan:'January February March April May June July August September October November December'.split(' ').map(function(x){return x+' 2027'})},at={Kids:0,Plan:0,Budget:0};
+P.Budget=['December 2026'].concat(P.Plan);
+var S={},ok=true;try{S=JSON.parse(localStorage.getItem('hub')||'{}')}catch(e){ok=false}
+function save(){try{localStorage.setItem('hub',JSON.stringify(S))}catch(e){ok=false;warn()}}
+function warn(){if(!document.getElementById('w')){var p=el('p','This phone isn’t saving right now. Copy anything important elsewhere.');p.id='w';M.prepend(p)}}
+function el(t,x){var e=document.createElement(t);if(x)e.textContent=x;return e}
+var M=document.getElementById('m'),N=document.getElementById('n');
+[['l|Bills and school expenses','m|Bills'],['t|Budget notes','t|Budget notes']].forEach(function(p){var o='Family|'+p[0].slice(2),n='Budget|'+p[1].slice(2);if(S[o]&&!S[n]){S[n]=S[o];delete S[o];save()}});
+var sum;
+var O={
+'Breakfast':'Eggs and rice|Tocino|Longganisa|Dried fish|Champorado|Pandesal and coffee|Oatmeal',
+'Lunch':'Chicken adobo|Sinigang|Tinola|Monggo|Pinakbet|Nilaga|Giniling',
+'Dinner':'Fried fish|Vegetable soup|Chicken adobo|Tinola|Law-uy|Pancit',
+'Snacks':'Banana cue|Camote|Biscuits|Fruits|Turon|Bread|Puto',
+'Health':'No known allergies.|Vaccines up to date.|Check-up needed.|Taking vitamins.',
+'School':'Doing well.|Needs help in Math.|Needs help in Reading.|Project due.',
+'Chores and routine':'Make bed|Wash dishes|Sweep|Study time|Prayer time|Sleep early',
+'Gift ideas':'Book|Toy|Clothes|Shoes|Art materials',
+'Family goals':'Pray together daily|Save money|Declutter|Family day|Eat together',
+'Key dates':'Birthday|Anniversary|Enrollment|Exam week|Fiesta|Christmas',
+'Sunday reset':'Sunday Mass|Plan meals|Check budget|Laundry|Prepare school things|Family talk',
+'Who does what':'Mom: meals|Dad: repairs|Child 1: dishes|Child 2: sweeping|Everyone: tidy own things',
+'Be still':'Lord, I offer You this day.|Come, Holy Spirit.|Jesus, I trust in You.|Lord, give me patience and peace.',
+'Word':'Psalm 23|Psalm 46:10|Proverbs 3:5-6|Matthew 11:28|Philippians 4:6-7|Today’s Gospel',
+'Listen':'Trust Me.|Be patient.|Rest in Me.|Forgive.|Love your family today.',
+'Thank You for':'My family|Good health|Food on the table|A new day|Answered prayers|Work and provision',
+'Lift up in prayer (check when answered)':'My husband|My children|My parents|My siblings|Our finances|Healing|Myself',
+'Carry it today':'God is with me.|Be still and know.|I am not alone.|One thing at a time.',
+'Tonight':'I saw God in my family.|I saw God in His provision.|I surrender my worries.|I surrender my tiredness.',
+'Write freely':'Today I feel tired.|Today I feel grateful.|Today I feel at peace.|I’m worried about my family.|I miss the people I love.|Lord, I need Your help.',
+'Top 3':'Prayer time|Laundry|Cook meals|Homeschool lesson|Work task|Client order|Pay bills|Call family',
+'Appointments':'Doctor|Dentist|School meeting|Client meeting|Church activity',
+'Brain dump':'Buy groceries|Buy school supplies|Reply to messages|Pay a bill|Follow up an order',
+'For me: rest, water, move, enjoy':'Drink water|Take a nap|Walk|Stretch|Read|Coffee break',
+'Daily tidy':'Make beds|Wash dishes|Sweep|Wipe table|Laundry|Take out trash',
+'One area per day':'Mon: Kitchen|Tue: Bathroom|Wed: Bedrooms|Thu: Living room|Fri: Laundry area|Sat: Yard|Sun: Rest',
+'Monthly deep clean':'Refrigerator|Cabinets|Curtains|Windows|Electric fan|Mattress',
+'This week’s menu':'Chicken adobo|Sinigang|Tinola|Monggo|Fried fish|Pinakbet|Nilaga|Giniling',
+'Grocery list':'Rice|Eggs|Chicken|Fish|Vegetables|Fruits|Milk|Coffee|Sugar|Cooking oil|Soap|Detergent',
+'Already in the pantry':'Rice|Eggs|Canned goods|Noodles|Coffee|Sugar|Cooking oil|Seasonings',
+'Lessons and deadlines (write the child’s name)':'Math|English|Science|Filipino|Faith formation|Project deadline|Exam',
+'How is each child doing?':'Child 1 is doing well.|Child 1 needs more help.|Child 2 is doing well.|Child 2 needs more help.',
+'Health notes, vaccines, allergies':'No known allergies.|Vaccines up to date.|Check-up needed.|Taking vitamins.',
+'Birthdays, church and school events':'Birthday|Anniversary|Sunday Mass|The Feast|School event',
+'Money in':'Salary|Husband’s support|Business income|Client payment',
+'Giving and tithes':'Tithes|Love offering|Help for family',
+'Savings':'Emergency fund|School fund|Family goal',
+'Bills':'Electricity|Water|Internet|Phone load|Rent|Loan',
+'Food and home':'Groceries|Market|Gas (LPG)|Drinking water|Toiletries',
+'School expenses':'Tuition|Books|Supplies|Project materials',
+'Other':'Transportation|Medicine|Gifts|Personal',
+'Budget notes':'Spend less on extras.|Save first.|Pay bills early.'};
+function pick(list,first){var s=el('select');s.setAttribute('aria-label',first);[first].concat(list).forEach(function(x){s.append(el('option',x))});return s}
+function amt(it){var list=['100','200','500','1000','1500','2000','3000','5000','10000','15000','20000','30000','50000'];if(it.a&&list.indexOf(it.a)<0)list.unshift(it.a);var s=pick(list.concat('Type it'),'₱');s.value=it.a||'₱';s.style.width='42%';s.onchange=function(){if(s.value=='Type it'){var q=el('input');q.inputMode='decimal';q.style.width='42%';q.setAttribute('aria-label','Amount');q.oninput=function(){it.a=q.value;save()};s.replaceWith(q);q.focus();return}it.a=s.value=='₱'?'':s.value;save()};return s}
+T.Budget[2].forEach(function(f){var o='Budget|'+f[1],n='Budget0|'+f[1];if(S[o]&&!S[n]){S[n]=S[o];delete S[o];save()}});
+function backup(){M.append(el('h2','Backup of all my data'),el('p','Copy this and keep it in a private place. It includes your heart page. To bring it back, paste it here and tap Restore.'));var a=el('textarea');a.rows=3;a.setAttribute('aria-label','Backup');var c=el('button','Show my backup');c.className='add';c.onclick=function(){a.value=JSON.stringify(S);a.select();try{document.execCommand('copy');c.textContent='Copied. Paste it somewhere safe'}catch(e){c.textContent='Press and hold to copy'}};var r=el('button','Restore');r.className='add';r.style.marginLeft='20px';var sure=false;r.onclick=function(){var d;try{d=JSON.parse(a.value)}catch(e){}if(!d||typeof d!='object'){r.textContent='Paste your full backup first';return}if(!sure){sure=true;r.textContent='Tap again to replace current data';return}S=d;save();show('Plan')};a.oninput=function(){sure=false;r.textContent='Restore'};M.append(a,c,r)}
+function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+var day=iso(new Date());
+function week(d){var x=new Date(d+'T00:00');x.setDate(x.getDate()-(x.getDay()+6)%7);return iso(x)}
+function period(k,n){if(n.indexOf('Lift up')==0)return '';if(k=='God'||k=='Heart'||k=='Today')return day;if(k=='Home'||(k=='Family'&&(n.indexOf('Lessons')==0||n.indexOf('How is')==0)))return week(day);return ''}
+['God','Heart','Today','Home','Family'].forEach(function(k){T[k][2].forEach(function(f){var q=period(k,f[1]),o=k+'|'+f[1],n=k+q+'|'+f[1];if(q&&S[o]&&!S[n]){S[n]=S[o];delete S[o];save()}})});
+Object.keys(S).forEach(function(o){if(/^Home.*\|This week’s menu$/.test(o)){var n=o.split('|')[0]+'|Dinner';if(!S[n]){S[n]=S[o];delete S[o];save()}}});
+function carry(k,n,key){if(S[key]||['Daily tidy','One area per day','Monthly deep clean'].indexOf(n)<0)return;var old=Object.keys(S).filter(function(x){return x.indexOf(k)==0&&x.slice(-n.length-1)=='|'+n&&x<key}).sort().pop();if(old)S[key]=S[old].map(function(r){return {t:r.t,d:false}})}
+T.Recipes=['My recipes','Tap a recipe to open it.',[['r','']]];
+var R0=[['Chicken adobo','1 kg chicken\n1/2 cup soy sauce\n1/3 cup vinegar\n6 cloves garlic\n2 bay leaves\n1 tsp peppercorns\n1 cup water','1. Put everything in a pot and marinate 30 minutes in the fridge.\n2. Boil, then simmer covered for 30 minutes.\n3. Uncover and simmer until the sauce thickens and the chicken is cooked through.'],
+['Pork sinigang','1 kg pork\n8 cups water\n2 tomatoes\n1 onion\n1 pack sinigang mix\nRadish, string beans, kangkong\nFish sauce','1. Boil pork with onion and tomatoes.\n2. Simmer about 1 hour until tender.\n3. Add radish and beans, then the mix.\n4. Add kangkong last and season.'],
+['Chicken tinola','1 kg chicken\n1 thumb ginger\n1 onion\n3 cloves garlic\n6 cups water\nGreen papaya or sayote\nMalunggay\nFish sauce','1. Saute ginger, garlic and onion.\n2. Add chicken and fish sauce and cook a few minutes.\n3. Add water and simmer 30 minutes until cooked through.\n4. Add papaya until tender, then malunggay.'],
+['Monggo guisado','1 cup mung beans\n5 cups water\n3 cloves garlic\n1 onion\n1 tomato\nDried fish or pork\nMalunggay','1. Boil beans until soft, adding water if needed.\n2. Saute garlic, onion, tomato and the fish or pork.\n3. Add the beans and simmer 10 minutes.\n4. Add malunggay and season.']];
+function recipes(open){var box=el('div');M.append(box);var L=S.recipes||(S.recipes=R0.map(function(r){return {n:r[0],i:r[1],s:r[2]}}));
+function draw(o){box.innerHTML='';L.forEach(function(r,x){var d=el('details');d.open=x===o;d.style.cssText='background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px';var h=el('summary',r.n||'New recipe');h.style.cssText='font-weight:700;cursor:pointer';d.append(h);
+[['n','Recipe name','input'],['i','Ingredients','textarea'],['s','Steps','textarea']].forEach(function(f){var a=el(f[2]);a.value=r[f[0]];a.setAttribute('aria-label',f[1]);a.placeholder=f[1];if(f[0]!='n')a.rows=7;a.style.marginTop='10px';a.oninput=function(){r[f[0]]=a.value;if(f[0]=='n')h.textContent=a.value||'New recipe';save()};d.append(a)});
+var del=el('button','Remove recipe'),sure=false;del.onclick=function(){if(!sure){sure=true;del.textContent='Tap again to remove';return}L.splice(x,1);save();draw()};d.append(del);box.append(d)});
+var b=el('button','+ Add my own recipe');b.className='add';b.onclick=function(){L.push({n:'',i:'',s:''});save();draw(L.length-1)};box.append(b)}
+draw()}
+T.Grocery=['Grocery list','Prices are a guide from Dec 2026, mostly Metro Manila or national figures, not Bohol. * means my rough estimate. Tap a price to change it.',[['g','']]];
+var G='Rice and staples:Rice, well-milled,kg,49;Monggo,kg,130*;Flour,kg,60*;Bread loaf,pack,75*;Pandesal,piece,4*;Pancit noodles,pack,45*;Oats,pack,60*|Meat, eggs and fish:Pork liempo,kg,400;Pork kasim,kg,345;Ground pork,kg,320*;Beef,kg,450*;Chicken,kg,200;Egg, medium,piece,11;Bangus,kg,276;Galunggong,kg,243;Tilapia,kg,161;Dried fish,1/4 kg,100*;Tocino,pack,90*;Longganisa,pack,90*;Hotdog,pack,100*|Vegetables:Red onion,kg,164;Garlic,kg,152;Tomato,kg,76;Ginger,kg,150*;Eggplant,kg,89;Kalabasa,kg,62;Pechay,kg,98;Carrot,kg,124;Cabbage,kg,80;Potato,kg,120;Sayote,kg,60*;Ampalaya,kg,120*;String beans,bundle,25*;Kangkong,bundle,15*;Malunggay,bundle,10*;Calamansi,kg,80*|Fruits:Banana,kg,70*;Papaya,kg,50*;Mango,kg,150*;Apple,piece,25*|Cooking and pantry:Sugar, brown,kg,73;Sugar, refined,kg,82;Cooking oil, palm,liter,108;Cooking oil, coconut,liter,155;Salt,pack,20*;Soy sauce,liter,65*;Vinegar,liter,45*;Fish sauce,bottle,40*;Sinigang mix,pack,15*;Black pepper,pack,15*;Tomato sauce,pack,30*|Canned, drinks and snacks:Sardines 155 g,can,25;Corned beef,can,45*;Coffee 3-in-1,sachet,9;Powdered milk,pack,120*;Chocolate drink,pack,100*;Biscuits,pack,60*;Drinking water,gallon,35*|Home and hygiene:Laundry detergent,pack,100*;Fabric conditioner,pack,60*;Dishwashing liquid,bottle,60*;Bath soap,bar,40*;Shampoo,bottle,130*;Toothpaste,tube,90*;Toilet paper,pack,100*;Sanitary pads,pack,60*;LPG 11 kg,tank,1000*';
+function grocery(){var w=week(day),Q=S['Groc'+w]||(S['Groc'+w]={}),PR=S.prices||(S.prices={}),own=S.gown||(S.gown=[]);var tot=el('h2'),mine=el('div');M.append(el('p','Week of '+w+'.'),tot,mine);
+var rows=[];function sum(){var t=0;mine.innerHTML='';rows.forEach(function(r){var n=Q[r[0]]||0,c=n*r[1]();t+=c;if(n)mine.append(el('p',r[0]+' × '+n+' = ₱'+c.toLocaleString('en-PH',{maximumFractionDigits:2})))});tot.textContent='Estimated total: \u20b1'+t.toLocaleString('en-PH',{maximumFractionDigits:2})}
+var cats=G.split('|').map(function(c){var a=c.split(':');return [a[0],a[1].split(';').map(function(x){var y=x.split(',');var pr=y.pop(),u=y.pop();return [y.join(','),u,pr]})]});
+cats.push(['My own items',own]);
+cats.forEach(function(c){var d=el('details');d.style.cssText='background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px';var h=el('summary',c[0]);h.style.fontWeight='700';d.append(h);
+c[1].forEach(function(g){var n=g[0],base=parseFloat(g[2])||0,r=el('div');r.style.marginTop='12px';r.append(el('div',n+', per '+g[1]+(String(g[2]).indexOf('*')>0?' *':'')));var row=el('div');row.className='row';
+var p=el('input');p.inputMode='decimal';p.value=PR[n]!==undefined?PR[n]:base;p.setAttribute('aria-label','Price of '+n);p.oninput=function(){PR[n]=p.value;save();sum()};
+var q=el('select');q.setAttribute('aria-label','Quantity of '+n);q.style.cssText='width:100%;font:inherit;padding:10px;border-radius:10px;background:var(--card);color:var(--ink);border:1px solid var(--line)';['0','0.25','0.5','1','1.5','2','3','4','5','6','10','12','24','30'].forEach(function(v){var o=el('option',v=='0'?'Qty':v);o.value=v;q.append(o)});q.value=String(Q[n]||0);q.onchange=function(){Q[n]=+q.value;if(!Q[n])delete Q[n];save();sum()};
+if(Q[n])d.open=true;rows.push([n,function(){return parseFloat(p.value)||0}]);row.append(el('span','\u20b1'),p,q);r.append(row);d.append(r)});M.append(d)});
+M.append(el('h2','Add my own item'));var a=el('input');a.placeholder='Item name';var b=el('input');b.placeholder='Unit (kg, pack, piece)';var c=el('input');c.placeholder='Price';c.inputMode='decimal';var add=el('button','Save item');add.className='add';add.onclick=function(){var n=a.value.trim();if(!n)return;own.push([n,b.value.trim()||'piece',c.value||'0']);save();show('Grocery')};[a,b,c].forEach(function(x){x.setAttribute('aria-label',x.placeholder);x.style.marginBottom='8px';M.append(x)});M.append(add);sum()}
+T.Expense=['Income and expenses','Record money as soon as it comes in or goes out.',[['x','']]];
+T.Summary=['My summary','Choose a month.',[['y','']]];
+var ACC={Income:['Salary','Husband\u2019s support','Business income','Other income'],Expenses:['Giving and tithes','Bills','Food and home','School expenses','Transportation','Health','Family support','Personal','Business expenses','Other expenses'],Savings:['Savings']},month=null;
+function peso(n){return '\u20b1'+n.toLocaleString('en-PH',{maximumFractionDigits:2})}
+function num(v){return parseFloat(String(v||'').replace(/,/g,''))||0}
+function style(e){e.style.cssText='width:100%;font:inherit;padding:10px;margin-bottom:8px;border-radius:10px;background:var(--card);color:var(--ink);border:1px solid var(--line)';return e}
+function monthBox(k){var m=style(el('input'));m.type='month';m.value=month||(month=day.slice(0,7));m.setAttribute('aria-label','Month');m.onchange=function(){month=m.value||day.slice(0,7);show(k)};M.append(m)}
+function expense(){var X=S.x||(S.x=[]);
+var d=style(el('input'));d.type='date';d.value=iso(new Date());var ty=style(el('select')),c=style(el('select'));Object.keys(ACC).forEach(function(v){ty.append(el('option',v))});
+function fill(){c.innerHTML='';ACC[ty.value].forEach(function(v){c.append(el('option',v))});c.value=ty.value=='Expenses'?'Food and home':ACC[ty.value][0]}ty.value='Expenses';fill();ty.onchange=fill;
+var n=style(el('input'));n.placeholder='Details, like tuition or electricity';var a=style(el('input'));a.placeholder='Amount';a.inputMode='decimal';
+[[d,'Date'],[ty,'Type'],[c,'Category'],[n,'Details'],[a,'Amount']].forEach(function(v){v[0].setAttribute('aria-label',v[1]);M.append(v[0])});
+var b=el('button','Save entry');b.className='add';b.onclick=function(){if(!num(a.value)){b.textContent='Enter an amount first';return}X.push({d:d.value||iso(new Date()),c:c.value,n:n.value,a:num(a.value)});month=(d.value||iso(new Date())).slice(0,7);save();show('Expense')};M.append(b,el('h2','Records'));monthBox('Expense');
+var L=X.filter(function(e){return e.d.slice(0,7)==month}).sort(function(x,y){return y.d.localeCompare(x.d)});
+if(!L.length)M.append(el('p','No entries for this month yet.'));
+L.forEach(function(e){var r=el('div');r.className='row';var t=el('span',e.d.slice(5)+', '+e.c+(e.n?': '+e.n:'')+', '+peso(e.a));t.style.flex='1';var x=el('button','\u2715'),sure=false;x.setAttribute('aria-label','Remove');x.onclick=function(){if(!sure){sure=true;x.textContent='Remove?';return}X.splice(X.indexOf(e),1);save();show('Expense')};r.append(t,x);M.append(r)})}
+function line(a,b){var r=el('div');r.className='row';var t=el('span',a);t.style.flex='1';r.append(t,el('strong',b));M.append(r)}
+function actual(m){var by={};(S.x||[]).forEach(function(e){if(e.d.slice(0,7)==m)by[e.c]=(by[e.c]||0)+e.a});return by}
+function sumOf(by,list){return list.reduce(function(t,c){return t+(by[c]||0)},0)}
+function summary(){monthBox('Summary');var by=actual(month),i=month=='2026-12'?0:month.slice(0,4)=='2027'?+month.slice(5):-1,B=(i>=0&&S['B'+i])||{};
+var inc=sumOf(by,ACC.Income),exp=sumOf(by,ACC.Expenses),sav=sumOf(by,ACC.Savings);
+M.append(el('h2','Cash summary'));line('Total income',peso(inc));line('Less: expenses',peso(exp));line('Less: savings',peso(sav));line('Cash left this month',peso(inc-exp-sav));
+Object.keys(ACC).forEach(function(g){M.append(el('h2',g+': actual vs budget'));var bt=0;ACC[g].forEach(function(c){var u=by[c]||0,q=num(B[c]);bt+=q;if(!u&&!q)return;var note=q?(g=='Expenses'?(u>q?', over by '+peso(u-q):', remaining '+peso(q-u)):(u<q?', short by '+peso(q-u):', target met')):', not budgeted';line(c,peso(u)+' / '+peso(q));M.append(el('p',note.slice(2)))});line('Total '+g.toLowerCase(),peso(sumOf(by,ACC[g]))+' / '+peso(bt))});
+var god={},heart={},done=0,open=0,pr=0;Object.keys(S).forEach(function(k){var m=k.match(/^(God|Heart|Today)(\d{4}-\d\d)-\d\d\|(.*)$/);if(!m||m[2]!=month)return;var v=S[k];
+if(typeof v=='string'){if(v.trim())(m[1]=='God'?god:heart)[k.split('|')[0]]=1}else v.forEach(function(r){if(!r.t)return;if(m[1]=='God')god[k.split('|')[0]]=1;else if(m[1]=='Today')r.d?done++:open++})});
+(S['God|Lift up in prayer (check when answered)']||[]).forEach(function(r){if(r.d&&r.t)pr++});
+M.append(el('h2','My month'));line('Days with God first notes',String(Object.keys(god).length));line('Days I wrote in Heart',String(Object.keys(heart).length));line('Today items done',String(done));line('Today items still open',String(open));line('Answered prayers, all time',String(pr))}
+(S.x||[]).forEach(function(e){var n={'Money in':'Other income',Business:'Business expenses',Family:'Family support','For me':'Personal',Other:'Other expenses'}[e.c];if(n)e.c=n});
+Object.keys(S).forEach(function(k){var m=k.match(/^Budget(\d*)\|(.*)$/);if(!m||!Array.isArray(S[k]))return;var i=m[1]||0,B=S['B'+i]||(S['B'+i]={});S['done'+k]=S[k];delete S[k];S['done'+k].forEach(function(r){var v=num(r.a);if(!v)return;var c=m[2]=='Money in'?(ACC.Income.indexOf(r.t)>=0?r.t:'Other income'):m[2]=='Other'?'Other expenses':m[2];B[c]=String(num(B[c])+v)})});save();
+function budget(){var i=at.Budget,B=S['B'+i]||(S['B'+i]={}),top=el('div');M.append(top);
+function tot(){top.innerHTML='';var a=total2(ACC.Income),b=total2(ACC.Expenses),c=total2(ACC.Savings);[['Budgeted income',a],['Budgeted expenses',b],['Budgeted savings',c],['Unassigned',a-b-c]].forEach(function(v){var r=el('div');r.className='row';var t=el('span',v[0]);t.style.flex='1';r.append(t,el('strong',peso(v[1])));top.append(r)})}
+function total2(l){return l.reduce(function(t,c){return t+num(B[c])},0)}
+Object.keys(ACC).forEach(function(g){M.append(el('h2',g));ACC[g].forEach(function(c){var r=el('div');r.className='row';var t=el('span',c);t.style.flex='1';var q=el('input');q.inputMode='decimal';q.placeholder='\u20b1';q.style.width='42%';q.value=B[c]||'';q.setAttribute('aria-label',c+' budget');q.oninput=function(){B[c]=q.value;save();tot()};r.append(t,q);M.append(r)})});tot()}
+var NAV={Faith:['God','Heart'],Planner:['Calendar','Today','Plan'],Home:['Home','Grocery','Recipes'],Family:['Family','Kids','Health','Passwords'],Money:['Budget','Expense','Savings','Utang','Summary']};
+T.Savings=['Savings tracker','Set a goal, then add or take out money. It shows in Summary too.',[['v','']]];
+function savings(){var X=S.x||(S.x=[]),G=S.goals||(S.goals=[{n:'Emergency fund',t:0},{n:'School fund',t:0}]),all=X.filter(function(e){return e.c=='Savings'});
+function bal(n){return all.reduce(function(t,e){return t+((e.g||'General')==n?e.a:0)},0)}
+line('Total saved',peso(all.reduce(function(t,e){return t+e.a},0)));
+var list=G.slice();if(all.some(function(e){return !e.g}))list.push({n:'General',t:0,fixed:true});
+list.forEach(function(g){var have=bal(g.n);M.append(el('h2',g.n));line('Saved',peso(have));
+if(!g.fixed){var tg=style(el('input'));tg.inputMode='decimal';tg.placeholder='Target amount';tg.setAttribute('aria-label','Target for '+g.n);tg.value=g.t||'';tg.onchange=function(){g.t=num(tg.value);save();show('Savings')};M.append(tg)}
+if(g.t){var pct=Math.max(0,Math.min(100,have/g.t*100)),bar=el('div');bar.style.cssText='height:10px;border-radius:5px;background:#f2b84b;width:'+pct+'%';M.append(bar,el('p',Math.floor(pct)+'% of '+peso(g.t)+(have<g.t?', '+peso(g.t-have)+' to go':', goal reached')))}
+var a=style(el('input'));a.inputMode='decimal';a.placeholder='Amount';a.setAttribute('aria-label','Amount for '+g.n);M.append(a);
+[['+ Add money',1],['Take out',-1]].forEach(function(v){var b=el('button',v[0]);b.className='add';b.style.marginRight='20px';b.onclick=function(){var n=num(a.value);if(n<=0){b.textContent='Enter an amount first';return}if(v[1]<0&&n>have){b.textContent='Only '+peso(have)+' saved';return}var e={d:iso(new Date()),c:'Savings',n:g.n,a:n*v[1]};if(!g.fixed)e.g=g.n;X.push(e);save();show('Savings')};M.append(b)})});
+M.append(el('h2','New goal'));var nm=style(el('input'));nm.placeholder='Goal name';nm.setAttribute('aria-label','Goal name');var add=el('button','Save goal');add.className='add';add.onclick=function(){var n=nm.value.trim();if(!n||n=='General'||G.some(function(g){return g.n==n})){add.textContent='Enter a new name';return}G.push({n:n,t:0});save();show('Savings')};M.append(nm,add,el('h2','History'));
+if(!all.length)M.append(el('p','No savings recorded yet.'));all.slice().sort(function(x,y){return y.d.localeCompare(x.d)}).forEach(function(e){line(e.d+', '+(e.g||'General'),(e.a<0?'Out ':'In ')+peso(Math.abs(e.a)))})}
+T.Utang=['Utang tracker','Money I owe and money owed to me.',[['u','']]];
+T.Health=['Health log','Check-ups, medicines and vaccines, for you too.',[['h','']]];
+T.Passwords=['Passwords','Locked with one master password. If you forget it, nobody can open these.',[['k','']]];
+function box(type,label){var e=style(el('input'));e.type=type;e.placeholder=label;e.setAttribute('aria-label',label);M.append(e);return e}
+function choose(list){var e=style(el('select'));list.forEach(function(v){e.append(el('option',v))});M.append(e);return e}
+function btn(label,fn){var b=el('button',label);b.className='add';b.style.marginRight='20px';b.onclick=function(){fn(b)};M.append(b)}
+function removeBtn(fn){var sure=false;btn('Remove',function(b){if(!sure){sure=true;b.textContent='Tap again to remove';return}fn()})}
+function utang(){var U=S.utang||(S.utang=[]),ty=choose(['I owe','Owed to me']),who=box('text','Name'),amt=box('text','Amount');amt.inputMode='decimal';M.append(el('p','Due date'));var due=box('date','Due date'),note=box('text','What for?');
+btn('Save utang',function(b){if(!who.value.trim()||num(amt.value)<=0){b.textContent='Enter a name and amount';return}U.push({t:ty.value,w:who.value.trim(),a:num(amt.value),due:due.value,n:note.value,p:[]});save();show('Utang')});
+function paid(u){return u.p.reduce(function(t,x){return t+x.a},0)}
+['I owe','Owed to me'].forEach(function(t){var L=U.filter(function(u){return u.t==t});M.append(el('h2',t));line('Total still unpaid',peso(L.reduce(function(x,u){return x+u.a-paid(u)},0)));
+L.forEach(function(u){var left=u.a-paid(u);M.append(el('h2',u.w+(left<=0?', paid':'')),el('p',(u.n?u.n+'. ':'')+peso(u.a)+', paid '+peso(paid(u))+', balance '+peso(left)+(u.due?'. Due '+u.due+(left>0&&u.due<iso(new Date())?' (overdue)':''):'')));u.p.forEach(function(x){line(x.d,peso(x.a))});
+if(left>0){var v=box('text','Payment amount');v.inputMode='decimal';btn('Record payment',function(b){var n=num(v.value);if(n<=0||n>left){b.textContent='Enter up to '+peso(left);return}u.p.push({d:iso(new Date()),a:n});save();show('Utang')})}
+removeBtn(function(){U.splice(U.indexOf(u),1);save();show('Utang')})})})}
+function health(){var H=S.health||(S.health=[]),who=box('text','Who? (Me, child, husband)'),ty=choose(['Check-up','Medicine','Vaccine','Dental','Symptom','Lab test']);M.append(el('p','Date'));var d=box('date','Date');d.value=iso(new Date());var note=box('text','Details');M.append(el('p','Next schedule, if any'));var nx=box('date','Next schedule');
+btn('Save record',function(b){if(!who.value.trim()){b.textContent='Enter who it is for';return}H.push({w:who.value.trim(),t:ty.value,d:d.value,n:note.value,x:nx.value});save();show('Health')});
+M.append(el('h2','Records'));if(!H.length)M.append(el('p','No records yet.'));H.slice().sort(function(a,b){return b.d.localeCompare(a.d)}).forEach(function(r){M.append(el('h2',r.w+', '+r.t),el('p',r.d+(r.n?'. '+r.n:'')+(r.x?'. Next: '+r.x:'')));removeBtn(function(){H.splice(H.indexOf(r),1);save();show('Health')})})}
+var vault=null,key=null;
+function b64(a){return btoa(String.fromCharCode.apply(null,new Uint8Array(a)))}
+function raw(t){return Uint8Array.from(atob(t),function(c){return c.charCodeAt(0)})}
+async function derive(pw,salt){var m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:250000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function lockSave(){var iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(JSON.stringify(vault)));S.vault.iv=b64(iv);S.vault.data=b64(c);save()}
+function passwords(){if(!vault){var fresh=!S.vault,a=box('password',fresh?'Create a master password (8 or more)':'Master password'),a2=fresh?box('password','Type it again'):null;
+btn(fresh?'Create lock':'Unlock',async function(b){try{if(fresh){if(a.value.length<8||a.value!=a2.value){b.textContent='Use 8 or more, typed the same twice';return}var salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(a.value,salt);S.vault={salt:b64(salt)};vault=[];await lockSave()}else{var k=await derive(a.value,raw(S.vault.salt)),out=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(S.vault.iv)},k,raw(S.vault.data));key=k;vault=JSON.parse(new TextDecoder().decode(out))}show('Passwords')}catch(e){b.textContent='That did not work. Try again'}});return}
+btn('Lock now',function(){vault=null;key=null;show('Passwords')});M.append(el('h2','Add an account'));var n=box('text','Account, like school portal'),u=box('text','Username or email'),w=box('password','Password');n.autocomplete=u.autocomplete='off';w.autocomplete='new-password';
+btn('Save account',async function(b){if(!n.value.trim()){b.textContent='Enter the account name';return}vault.push({n:n.value.trim(),u:u.value,w:w.value});await lockSave();show('Passwords')});
+vault.forEach(function(r){M.append(el('h2',r.n),el('p',r.u));var t=el('p','••••••••');M.append(t);btn('Show',function(b){var h=b.textContent=='Show';t.textContent=h?r.w:'••••••••';b.textContent=h?'Hide':'Show'});removeBtn(async function(){vault.splice(vault.indexOf(r),1);await lockSave();show('Passwords')})})}
+T.Calendar=['My calendar','Tap a day to see or add events and tasks.',[['c','']]];
+function calendar(){var E=S.events||(S.events=[]);var m=style(el('input'));m.type='month';if(!month)month=day.slice(0,7);if(day.slice(0,7)!=month)day=month+'-01';m.value=month;m.setAttribute('aria-label','Month');m.onchange=function(){month=m.value||iso(new Date()).slice(0,7);show('Calendar')};M.append(m);
+function on(d){var L=[];E.forEach(function(e){if(e.d==d||(e.y&&e.d.slice(5)==d.slice(5)&&e.d<d))L.push({x:(e.time?e.time+' ':'')+e.t+' ('+e.k+')',e:e})});['Top 3','Appointments'].forEach(function(n){(S['Today'+d+'|'+n]||[]).forEach(function(r){if(r.t)L.push({x:(r.d?'Done: ':'Task: ')+r.t})})});(S.health||[]).forEach(function(h){if(h.x==d)L.push({x:h.w+': '+h.t+' schedule'})});(S.utang||[]).forEach(function(u){if(u.due==d&&u.p.reduce(function(a,x){return a+x.a},0)<u.a)L.push({x:'Utang due: '+u.w})});return L}
+var g=el('div');g.style.cssText='display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center';['S','M','T','W','T','F','S'].forEach(function(w){g.append(el('strong',w))});
+var y=+month.slice(0,4),mo=+month.slice(5),first=new Date(y,mo-1,1).getDay(),n=new Date(y,mo,0).getDate();for(var i=0;i<first;i++)g.append(el('span'));
+for(var j=1;j<=n;j++)(function(d,j){var b=el('button',j+(on(d).length?' •':''));b.style.cssText='padding:10px 0;border-radius:8px;border:1px solid var(--line);color:var(--ink)'+(d==day?';background:#f2b84b;color:#232a4d;font-weight:700':'');b.onclick=function(){day=d;show('Calendar')};g.append(b)})(month+'-'+('0'+j).slice(-2),j);
+M.append(g,el('h2',new Date(day+'T00:00').toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})));
+var L=on(day);if(!L.length)M.append(el('p','Nothing planned yet.'));L.forEach(function(it){M.append(el('p',it.x));if(!it.e)return;var e=it.e,a=el('a','Set alarm in Google Calendar'),c=day.replace(/-/g,''),dates;
+if(e.time){var t=e.time.replace(':',''),end=new Date(day+'T'+e.time);end.setHours(end.getHours()+1);dates=c+'T'+t+'00/'+iso(end).replace(/-/g,'')+'T'+('0'+end.getHours()).slice(-2)+('0'+end.getMinutes()).slice(-2)+'00'}else{var nx=new Date(day+'T00:00');nx.setDate(nx.getDate()+1);dates=c+'/'+iso(nx).replace(/-/g,'')}
+a.href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.t)+'&dates='+dates+(e.y?'&recur='+encodeURIComponent('RRULE:FREQ=YEARLY'):'');a.target='_blank';a.rel='noopener';a.style.cssText='display:block;color:var(--ink);font-weight:700;margin-bottom:6px';M.append(a);removeBtn(function(){E.splice(E.indexOf(e),1);save();show('Calendar')})});
+M.append(el('h2','Add to this day'));var ti=box('text','What is it?'),ty=choose(['Event','Appointment','Celebration','Birthday','Anniversary','Bill due','Task']);M.append(el('p','Time (optional)'));var tm=box('time','Time'),rp=choose(['Once','Every year']);
+btn('Save',function(b){if(!ti.value.trim()){b.textContent='Type what it is first';return}E.push({d:day,t:ti.value.trim(),k:ty.value,time:tm.value,y:rp.value=='Every year'});save();show('Calendar')})}
+function show(k){if(k!='Passwords'){vault=null;key=null}
+M.innerHTML='';var v=T[k],grp=Object.keys(NAV).filter(function(g){return NAV[g].indexOf(k)>=0})[0],sub=el('div');sub.style.cssText='display:flex;gap:6px;margin-bottom:8px';
+NAV[grp].forEach(function(x){var b=el('button',x);b.style.cssText='flex:1 0 auto;font-size:13px;padding:9px 2px;border-radius:10px;border:1px solid var(--line)'+(x==k?';background:#f2b84b;color:#232a4d;font-weight:700':'');b.onclick=function(){show(x)};sub.append(b)});M.append(sub);M.append(el('h1',v[0]),el('p',v[1]));
+if(P[k]){var w=el('select');w.setAttribute('aria-label',k=='Kids'?'Child':'Month');w.style.cssText='width:100%;font:inherit;font-weight:700;padding:12px;border-radius:10px;background:#f2b84b;color:#232a4d;border:0';P[k].forEach(function(x,i){var o=el('option',k=='Kids'&&(S['Kids'+i+'|Name and birthday']||x)||x);o.value=i;w.append(o)});w.value=at[k];w.onchange=function(){at[k]=+w.value;show(k)};M.append(w)}
+if(['God','Heart','Today','Home','Family','Grocery'].indexOf(k)>=0){var dp=el('input');dp.type='date';dp.value=day;dp.setAttribute('aria-label','Choose a day');dp.onchange=function(){day=dp.value||iso(new Date());show(k)};M.append(dp);if(k=='Home'||k=='Family')M.append(el('p','Week of '+new Date(week(day)+'T00:00').toLocaleDateString('en-PH',{month:'long',day:'numeric',year:'numeric'})+'.'))}
+sum=null;
+v[2].forEach(function(f){
+if(f[1]=='Word'){var now=new Date(day+'T00:00'),mm=('0'+(now.getMonth()+1)).slice(-2),dd=('0'+now.getDate()).slice(-2);M.append(el('p','Showing '+now.toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})+'.'));[['Today’s readings and Gospel','word-of-the-day/'+now.getFullYear()+'/'],['Saint and feast of the day','saints/']].forEach(function(l){var d=el('a',l[0]);d.href='https://www.vaticannews.va/en/'+l[1]+mm+'/'+dd+'.html';d.target='_blank';d.rel='noopener';d.style.cssText='display:block;margin:0 0 10px;padding:14px;border-radius:12px;background:#f2b84b;color:#232a4d;font-weight:700;text-align:center;text-decoration:none';M.append(d)})}
+if(f[0]=='r'){recipes();return}
+if(f[0]=='g'){grocery();return}
+if(f[0]=='b'){budget();return}
+if(f[0]=='v'){savings();return}
+if(f[0]=='c'){calendar();return}
+if(f[0]=='u'){utang();return}
+if(f[0]=='h'){health();return}
+if(f[0]=='k'){passwords();return}
+if(f[0]=='x'){expense();return}
+if(f[0]=='y'){summary();return}
+if(f[0]=='p'){M.append(el('p',f[1]));return}
+var key=k+(P[k]&&f[1]!='Emergency information'?at[k]:'')+'|'+f[1];var q=period(k,f[1]);if(q){key=k+q+'|'+f[1];carry(k,f[1],key)}M.append(el('h2',f[1]));
+if(O[f[1]]){var s=pick(O[f[1]].split('|').concat(S['opt|'+f[1]]||[],'+ Add my own option'),'Choose an option');s.style.cssText='width:100%;font:inherit;padding:10px;margin-bottom:8px;border-radius:10px;background:var(--card);color:var(--ink);border:1px solid var(--line)';s.onchange=function(){var v=s.value,y=scrollY;if(v=='+ Add my own option'){s.value='Choose an option';if(s.nextSibling&&s.nextSibling.className=='row own')return;var r=el('div');r.className='row own';var q=el('input');q.placeholder='Type your option';q.setAttribute('aria-label','My own option');var b=el('button','Save');b.className='add';b.onclick=function(){var t=q.value.trim();if(!t)return;(S['opt|'+f[1]]||(S['opt|'+f[1]]=[])).push(t);save();var z=scrollY;show(k);scrollTo(0,z)};r.append(q,b);s.after(r);q.focus();return}if(f[0]=='l'||f[0]=='m'){var L=S[key]||[];if(L.length==1&&!L[0].t&&!L[0].a)L=[];L.push({t:v,d:false});S[key]=L}else if(f[0]=='i')S[key]=v;else S[key]=(S[key]?S[key]+'\n':'')+v;save();show(k);scrollTo(0,y)};M.append(s)}
+if(f[0]!='l'&&f[0]!='m'){var a=el(f[0]=='t'?'textarea':'input');a.value=S[key]||'';a.placeholder=f[2];if(f[0]=='t')a.rows=f[3]||3;a.setAttribute('aria-label',f[1]);a.oninput=function(){S[key]=a.value;save()};M.append(a);return}
+var box=el('div');M.append(box);var list=S[key]||(S[key]=[{t:'',d:false}]);
+function draw(){box.innerHTML='';list.forEach(function(it,i){var r=el('div');r.className='row';var c=el('input');c.type='checkbox';c.checked=it.d;c.setAttribute('aria-label','Done');c.onchange=function(){it.d=c.checked;save()};var t=el('input');t.value=it.t;t.setAttribute('aria-label',f[1]);t.oninput=function(){it.t=t.value;save()};var x=el('button','✕');x.setAttribute('aria-label','Remove');x.onclick=function(){list.splice(i,1);save();draw()};r.append(c,t);if(f[0]=='m'){r.append(amt(it));}r.append(x);box.append(r)});var b=el('button','+ Add');b.className='add';b.onclick=function(){list.push({t:'',d:false});save();draw()};box.append(b)}
+draw()});
+if(k=='Plan')backup();
+[].forEach.call(N.children,function(b){b.textContent==grp?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+if(!ok)warn();scrollTo(0,0)}
+Object.keys(NAV).forEach(function(g){var b=el('button',g);b.onclick=function(){show(NAV[g][0])};N.append(b)});
+show('God');
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
+</body></html>
